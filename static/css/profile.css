@@ -1,0 +1,143 @@
+.profile {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 2.5rem 1.25rem 4rem;
+}
+
+.profile-card {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+
+.profile-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--paper);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+}
+
+.profile-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.75rem;
+    font-weight: 400;
+    margin: 0;
+}
+
+.profile-meta {
+    margin: 0.2rem 0 0;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+}
+
+.profile-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.profile-tile,
+.profile-panel,
+.profile-empty {
+    background: #fff;
+    border: 1px solid var(--border, #e6e2d8);
+    border-radius: var(--radius-sm);
+    padding: 1.1rem 1.25rem;
+}
+
+.profile-tile { display: flex; flex-direction: column; gap: 0.35rem; }
+
+.profile-tile-label {
+    font-size: 0.8rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.profile-tile-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+}
+
+.profile-panel { margin-bottom: 1.5rem; }
+
+.profile-heading {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+}
+
+.cat-row {
+    display: grid;
+    grid-template-columns: 110px 1fr 110px;
+    align-items: center;
+    gap: 0.9rem;
+    margin-bottom: 0.7rem;
+    font-size: 0.9rem;
+}
+
+.cat-track {
+    background: var(--accent-light);
+    border-radius: 999px;
+    height: 10px;
+    overflow: hidden;
+}
+
+.cat-bar {
+    background: var(--accent);
+    height: 100%;
+    border-radius: 999px;
+}
+
+.cat-amount { text-align: right; font-variant-numeric: tabular-nums; }
+
+.expense-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.expense-table th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--ink-muted);
+    padding: 0.4rem 0.5rem;
+    border-bottom: 1px solid var(--border, #e6e2d8);
+}
+
+.expense-table td {
+    padding: 0.65rem 0.5rem;
+    border-bottom: 1px solid var(--accent-light);
+}
+
+.expense-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.cat-chip {
+    background: var(--accent-light);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
+}
+
+.profile-empty { text-align: center; padding: 2.5rem 1rem; }
+.profile-empty h2 { margin: 0 0 0.4rem; }
+.profile-empty p { color: var(--ink-muted); margin: 0 0 1.25rem; }
+.profile-empty-cta { display: inline-block; width: auto; padding-left: 1.5rem; padding-right: 1.5rem; }
+
+@media (max-width: 640px) {
+    .profile-tiles { grid-template-columns: 1fr; }
+    .cat-row { grid-template-columns: 90px 1fr 90px; }
+}

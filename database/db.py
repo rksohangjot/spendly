@@ -97,3 +97,60 @@ def seed_db(path=None):
         conn.commit()
     finally:
         conn.close()
+
+
+# ------------------------------------------------------------------ #
+# Read helpers (all scoped to one user)                               #
+# ------------------------------------------------------------------ #
+
+def get_user_stats(user_id, month, path=None):
+    """Return overall total, expense count and total for `month` ('YYYY-MM')."""
+    conn = get_db(path)
+    try:
+        row = conn.execute(
+            """
+            SELECT COALESCE(SUM(amount), 0)                              AS total,
+                   COUNT(*)                                              AS count,
+                   COALESCE(SUM(CASE WHEN substr(date, 1, 7) = ?
+                                     THEN amount END), 0)                AS month_total
+            FROM expenses WHERE user_id = ?
+            """,
+            (month, user_id),
+        ).fetchone()
+        return dict(row)
+    finally:
+        conn.close()
+
+
+def get_category_totals(user_id, path=None):
+    """Return [{'category', 'total'}] sorted by total, highest first."""
+    conn = get_db(path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT category, SUM(amount) AS total
+            FROM expenses WHERE user_id = ?
+            GROUP BY category ORDER BY total DESC, category
+            """,
+            (user_id,),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
+
+
+def get_recent_expenses(user_id, limit=10, path=None):
+    """Return the user's latest expenses, newest first."""
+    conn = get_db(path)
+    try:
+        rows = conn.execute(
+            """
+            SELECT id, amount, category, date, description
+            FROM expenses WHERE user_id = ?
+            ORDER BY date DESC, id DESC LIMIT ?
+            """,
+            (user_id, limit),
+        ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        conn.close()
