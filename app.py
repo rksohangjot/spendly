@@ -1,11 +1,21 @@
-from flask import Flask, render_template
+import os
+import re
+import sqlite3
 
-from database.db import init_db, seed_db
+from flask import Flask, flash, redirect, render_template, request, url_for
+from werkzeug.security import generate_password_hash
+
+from database.db import DB_PATH, get_db, init_db, seed_db
 
 app = Flask(__name__)
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-change-me")
+app.config["DATABASE"] = DB_PATH
 
-init_db()
-seed_db()
+init_db(app.config["DATABASE"])
+seed_db(app.config["DATABASE"])
+
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MIN_PASSWORD_LENGTH = 8
 
 
 # ------------------------------------------------------------------ #
@@ -17,9 +27,41 @@ def landing():
     return render_template("landing.html")
 
 
-@app.route("/register")
+@app.route("/register", methods=["GET", "POST"])
 def register():
-    return render_template("register.html")
+    if request.method == "GET":
+        return render_template("register.html")
+
+    name = request.form.get("name", "").strip()
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+
+    error = None
+    if not name:
+        error = "Please enter your name."
+    elif not EMAIL_RE.match(email):
+        error = "Please enter a valid email address."
+    elif len(password) < MIN_PASSWORD_LENGTH:
+        error = f"Password must be at least {MIN_PASSWORD_LENGTH} characters."
+
+    if error is None:
+        conn = get_db(app.config["DATABASE"])
+        try:
+            conn.execute(
+                "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+                (name, email, generate_password_hash(password)),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError:
+            error = "An account with this email already exists."
+        finally:
+            conn.close()
+
+    if error:
+        return render_template("register.html", error=error, name=name, email=email), 400
+
+    flash("Account created. Please sign in.")
+    return redirect(url_for("login"))
 
 
 @app.route("/login")
